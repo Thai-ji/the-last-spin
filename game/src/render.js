@@ -178,15 +178,37 @@ function oda(ctx, x, footY, s) {
   box(ctx, x + 26 * k, y - 138 * k, 10 * k, 46 * k, C.coatDark);
   box(ctx, x - 36 * k, y - 94 * k, 10 * k, 8 * k, C.skin);
   box(ctx, x + 26 * k, y - 94 * k, 10 * k, 8 * k, C.skin);
-  // neck + head
+  // neck + head: a rounded skull, not a box, so the silhouette reads as a person
   box(ctx, x - 5 * k, y - 158 * k, 10 * k, 10 * k, '#b0856a');
-  box(ctx, x - 13 * k, y - 176 * k, 26 * k, 20 * k, C.skin);
-  box(ctx, x - 15 * k, y - 180 * k, 30 * k, 8 * k, C.hair);      // hair, flat fringe
-  box(ctx, x - 16 * k, y - 172 * k, 4 * k, 14 * k, C.hair);
-  box(ctx, x + 12 * k, y - 172 * k, 4 * k, 14 * k, C.hair);
+  ctx.save();
+  ctx.fillStyle = C.skin;
+  ctx.beginPath();
+  ctx.ellipse(x, y - 166 * k, 13 * k, 12 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // hair: a mass with its own outline, a fringe that cuts across the brow,
+  // and two locks that fall past the jaw
+  ctx.fillStyle = C.hair;
+  ctx.beginPath();
+  ctx.ellipse(x, y - 170 * k, 15 * k, 13 * k, 0, Math.PI * 0.98, Math.PI * 2.02);
+  ctx.fill();
+  ctx.fillRect(x - 15 * k, y - 172 * k, 30 * k, 7 * k);
+  ctx.fillRect(x - 16 * k, y - 170 * k, 4.5 * k, 18 * k);
+  ctx.fillRect(x + 11.5 * k, y - 170 * k, 4.5 * k, 18 * k);
+  // a stray strand over the brow, so the fringe is not a straight edge
+  ctx.beginPath();
+  ctx.moveTo(x - 6 * k, y - 168 * k);
+  ctx.lineTo(x + 2 * k, y - 165 * k);
+  ctx.lineTo(x - 2 * k, y - 161 * k);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
   box(ctx, x - 8 * k, y - 168 * k, 4 * k, 3 * k, '#3a2a20');      // eyes, two dashes
   box(ctx, x + 4 * k, y - 168 * k, 4 * k, 3 * k, '#3a2a20');
   box(ctx, x - 3 * k, y - 162 * k, 6 * k, 2 * k, '#a8785f');      // mouth line
+  // rim light: warm on the window side, cold along the top of the shoulders
+  box(ctx, x - 16.5 * k, y - 174 * k, 2.5 * k, 26 * k, 'rgba(232,163,75,0.55)');
+  box(ctx, x - 27 * k, y - 141 * k, 54 * k, 2 * k, 'rgba(217,242,239,0.32)');
+  box(ctx, x - 27 * k, y - 140 * k, 3 * k, 56 * k, 'rgba(232,163,75,0.28)');
   // headphones, no cable, no light
   box(ctx, x - 19 * k, y - 178 * k, 7 * k, 18 * k, '#101418');
   box(ctx, x + 12 * k, y - 178 * k, 7 * k, 18 * k, '#101418');
@@ -202,10 +224,17 @@ function sceneFront(ctx, st) {
   for (let i = 0; i < 1024; i += 64) box(ctx, i, 326, 2, 154, '#1b2a36');
   fluorescent(ctx, 250, 10, 300);
 
-  // doorway to the laundry room (left)
+  // doorway to the laundry room (left): a door, not a hole in the wall
   box(ctx, 8, 186, 84, 240, '#0a1218');
   box(ctx, 8, 186, 84, 240, null, '#3c5566', 3);
-  text(ctx, 'LAUNDRY', 50, 416, '13px Georgia, serif', C.dim, 'center');
+  box(ctx, 14, 192, 72, 228, '#131d25');                  // the door itself
+  box(ctx, 14, 192, 72, 6, '#24333d');                    // lintel shadow
+  box(ctx, 22, 296, 56, 5, '#5d707a');                    // push bar
+  box(ctx, 22, 296, 56, 2, 'rgba(217,242,239,0.40)');
+  box(ctx, 70, 210, 4, 26, '#3c5566');                    // hinge
+  box(ctx, 70, 372, 4, 26, '#3c5566');
+  box(ctx, 24, 404, 52, 16, '#1b2731', '#3c5566', 1);     // the sign, screwed to the door
+  text(ctx, 'LAUNDRY', 50, 416, '10px Georgia, serif', '#9fb4c0', 'center');
 
   // street window: the only warm thing
   box(ctx, 110, 96, 220, 224, C.glass, '#46606f', 4);
@@ -247,6 +276,10 @@ function sceneFront(ctx, st) {
   box(ctx, 612, 132, 46, 128, '#7a8a92', '#4a5c67', 2);
   text(ctx, '31', 635, 176, '700 15px Georgia, serif', '#2a3338', 'center');
   text(ctx, 'E. ROOK', 635, 196, '10px Georgia, serif', '#31404a', 'center');
+  // the claim tag, tied to the hook above the cover, so the name sits on the object
+  box(ctx, 634, 112, 2, 12, '#8a7a62');
+  box(ctx, 620, 122, 30, 15, '#e6eef2', '#b9c4cc', 1);
+  text(ctx, '31', 635, 133, '700 10px Georgia, serif', '#2a3338', 'center');
 
   // Oda, full figure beside the counter end
   oda(ctx, 770, 470, 2.0);
@@ -255,6 +288,10 @@ function sceneFront(ctx, st) {
   box(ctx, 200, 330, 500, 110, C.counter);
   box(ctx, 192, 322, 516, 14, C.counterTop);
   box(ctx, 200, 440, 500, 6, '#2a211a');
+  // grain and a kick shadow, so the counter has weight instead of being a slab
+  for (let i = 0; i < 5; i++) box(ctx, 208, 352 + i * 17, 484, 1, 'rgba(0,0,0,0.16)');
+  box(ctx, 200, 330, 500, 3, 'rgba(255,255,255,0.05)');
+  box(ctx, 200, 434, 500, 8, 'rgba(0,0,0,0.35)');
   // headset on the counter
   box(ctx, 246, 300, 34, 10, '#14181c');
   box(ctx, 244, 288, 8, 18, '#14181c');
@@ -470,6 +507,153 @@ function drawLetter(ctx) {
 
 // ---------------------------------------------------------------- root
 // pills: labels for hotspots the player can use. In shot mode we light the three key ones.
+// ---------------------------------------------------------------- light and air
+// A soft contact shadow, drawn as an ellipse of low-alpha black that fades out.
+// Every standing thing gets one, so nothing looks pasted onto the floor.
+function contactShadow(ctx, cx, baseY, rx, ry, a) {
+  ctx.save();
+  ctx.translate(cx, baseY);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, 'rgba(0,0,0,' + a + ')');
+  g.addColorStop(0.55, 'rgba(0,0,0,' + a * 0.45 + ')');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Additive warm light, the colour of the one window across the street.
+function warmLight(ctx, cx, cy, r, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(cx, cy, r * 0.04, cx, cy, r);
+  g.addColorStop(0, 'rgba(232,163,75,' + a + ')');
+  g.addColorStop(0.38, 'rgba(232,163,75,' + a * 0.42 + ')');
+  g.addColorStop(1, 'rgba(232,163,75,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  ctx.restore();
+}
+
+// Additive cold light from the fluorescent tubes, pooling on the floor.
+function coolPool(ctx, cx, cy, rx, ry, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, 'rgba(217,242,239,' + a + ')');
+  g.addColorStop(0.5, 'rgba(217,242,239,' + a * 0.35 + ')');
+  g.addColorStop(1, 'rgba(217,242,239,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Low-frequency blotches and wall seams. Big soft shapes only: at 768 a fine
+// noise texture turns into JPEG dirt, which reads worse than flat paint.
+function grime(ctx, x, y, w, h, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, 'rgba(120,140,150,' + a + ')');
+  g.addColorStop(0.5, 'rgba(160,180,190,' + (a * 0.5) + ')');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+function vignette(ctx, w, h, a) {
+  const g = ctx.createRadialGradient(w / 2, h * 0.44, h * 0.34, w / 2, h * 0.44, h * 0.98);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.72, 'rgba(0,0,0,' + a * 0.35 + ')');
+  g.addColorStop(1, 'rgba(0,0,0,' + a + ')');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// The whole air of the room: where the light comes from, what it lands on,
+// what stands in shadow. Called after the scene, inside the scene clip.
+function atmosphere(ctx, st) {
+  const sc = st.scene;
+  if (sc === 'front') {
+    // the window across the street is the only warm source; it falls off to the right
+    warmLight(ctx, 196, 176, 380, 0.11);
+    // the tube over the counter throws cold light down onto the floor
+    coolPool(ctx, 400, 300, 330, 150, 0.05);
+    coolPool(ctx, 400, 402, 300, 92, 0.08);
+    // cold spill out of the laundry doorway
+    coolPool(ctx, 50, 470, 120, 40, 0.10);
+    // the tube in the air: a soft cone of light from the fitting to the floor
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const beam = ctx.createLinearGradient(0, 40, 0, 470);
+    beam.addColorStop(0, 'rgba(217,242,239,0.06)');
+    beam.addColorStop(0.55, 'rgba(217,242,239,0.025)');
+    beam.addColorStop(1, 'rgba(217,242,239,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(268, 44); ctx.lineTo(532, 44); ctx.lineTo(600, 470); ctx.lineTo(200, 470); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // the wall the tube hangs over catches a little of it
+    ctx.save();
+    const wall = ctx.createRadialGradient(420, 170, 20, 420, 170, 300);
+    wall.addColorStop(0, 'rgba(217,242,239,0.07)');
+    wall.addColorStop(1, 'rgba(217,242,239,0)');
+    ctx.fillStyle = wall; ctx.fillRect(200, 40, 480, 260);
+    ctx.restore();
+    // wet floor: a vertical smear of the tube, broken up
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const fg = ctx.createLinearGradient(0, 326, 0, 480);
+    fg.addColorStop(0, 'rgba(217,242,239,0.10)');
+    fg.addColorStop(0.55, 'rgba(217,242,239,0.03)');
+    fg.addColorStop(1, 'rgba(217,242,239,0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(330, 326, 150, 154);
+    ctx.fillRect(430, 326, 60, 154);
+    ctx.restore();
+    // wall seams and two runs of damp
+    grime(ctx, 760, 0, 34, 300, 0.05);
+    grime(ctx, 812, 0, 16, 300, 0.04);
+    grime(ctx, 470, 0, 26, 300, 0.03);
+    // contact shadows
+    contactShadow(ctx, 450, 446, 270, 22, 0.42);   // the counter
+    contactShadow(ctx, 495, 440, 70, 14, 0.40);    // coin box
+    contactShadow(ctx, 295, 410, 70, 12, 0.30);    // ledger
+    contactShadow(ctx, 770, 470, 46, 13, 0.55);    // Oda
+    contactShadow(ctx, 936, 470, 92, 16, 0.45);    // street door
+    contactShadow(ctx, 126, 472, 40, 12, 0.45);    // mop bucket
+    contactShadow(ctx, 635, 262, 34, 8, 0.30);     // the empty cover on its hook
+    vignette(ctx, 1024, 480, 0.42);
+  } else if (sc === 'washer') {
+    coolPool(ctx, 260, 250, 330, 170, 0.10);
+    coolPool(ctx, 300, 410, 330, 90, 0.14);
+    coolPool(ctx, 720, 430, 240, 70, 0.10);
+    // the grille breathes warm air
+    warmLight(ctx, 850, 430, 150, 0.10);
+    grime(ctx, 96, 0, 30, 300, 0.09);
+    grime(ctx, 560, 0, 22, 300, 0.07);
+    contactShadow(ctx, 360, 380, 260, 18, 0.40);
+    contactShadow(ctx, 700, 462, 46, 12, 0.50);    // the cat
+    contactShadow(ctx, 900, 466, 80, 14, 0.40);
+    vignette(ctx, 1024, 480, 0.42);
+  } else if (sc === 'boiler') {
+    // the boiler mouth is the warm source in this room
+    warmLight(ctx, 220, 300, 330, 0.20);
+    coolPool(ctx, 520, 250, 220, 160, 0.09);
+    coolPool(ctx, 520, 430, 260, 80, 0.10);
+    grime(ctx, 380, 0, 26, 300, 0.09);
+    grime(ctx, 700, 0, 18, 300, 0.07);
+    contactShadow(ctx, 220, 412, 110, 16, 0.45);
+    contactShadow(ctx, 556, 316, 34, 9, 0.40);
+    contactShadow(ctx, 620, 382, 34, 9, 0.40);
+    vignette(ctx, 1024, 480, 0.42);
+  }
+}
+
+
 export function draw(ctx, st, opts) {
   const o = opts || {};
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -481,6 +665,7 @@ export function draw(ctx, st, opts) {
   ctx.translate(0, SCENE_TOP);
   ctx.scale(1, SCENE_H / DESIGN_H);
   (PAINT[st.scene] || sceneFront)(ctx, st);
+  atmosphere(ctx, st);
   ctx.restore();
 
   // hotspot pills: a key label above each usable thing, and the hovered one wherever it is
@@ -488,6 +673,7 @@ export function draw(ctx, st, opts) {
   ctx.font = '21px Georgia, serif';
   for (const hs of SCENES[st.scene].hotspots) {
     if (!show.includes(hs.id)) continue;
+    if (hs.id === 'rack31') continue; // its name is on the tag, not floating above it
     const label = hs.label;
     const tw = ctx.measureText(label).width + 22;
     const anchor = hs.pill || [hs.rect[0], hs.rect[1] - 34];

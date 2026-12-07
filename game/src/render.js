@@ -119,12 +119,7 @@ function drawHeader(ctx, st) {
     ctx.font = `${fs}px Georgia, serif`;
     return ctx.measureText(a).width + (b ? 34 + ctx.measureText(b).width : 0);
   };
-  // the cat gets its own bar only when there is room for both
-  if (st.flags.catFed && st.scene === 'washer') {
-    cm = 'THE CAT REMEMBERS: you fed it' + (st.flags.ventSearched ? ' · the paper was warm' : '');
-    while (fs > 14 && measure(mem, cm) > room) fs -= 1;
-    if (measure(mem, cm) > room) cm = 'THE CAT REMEMBERS: fed';
-  }
+  // the cat is a mechanism, not an NPC: it gets no memory bar (locked 00:45)
   while (fs > 14 && measure(mem, cm) > room) fs -= 1;
   ctx.font = `${fs}px Georgia, serif`;
   const mw = ctx.measureText(mem).width;

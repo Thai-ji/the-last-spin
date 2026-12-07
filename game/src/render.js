@@ -90,7 +90,7 @@ function memoryString(st) {
   if (m.take) bits.push('you took the coat');
   if (m.hang) bits.push('you hung it back');
   if (m.peek) bits.push('you read the letter');
-  if (st.flags.catFed) bits.push('the cat sat on the warm grille');
+  if (st.flags.sawWindow) bits.push('you watched the street');
   const last = bits.slice(-3);
   return 'ODA REMEMBERS: ' + (last.length ? last.join(' · ') : '—');
 }

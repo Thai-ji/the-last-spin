@@ -215,6 +215,41 @@ function oda(ctx, x, footY, s) {
   box(ctx, x - 19 * k, y - 180 * k, 38 * k, 5 * k, '#101418');
 }
 
+// Soot: a curled cat with a head, two ears, a tail and closed eyes. Drawn from
+// shapes, not a stack of rectangles, so she reads as an animal at 768 wide.
+function soot(ctx, x, y, s) {
+  const k = s || 1;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  ctx.strokeStyle = '#6b6257';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();                       // tail, curling round the body
+  ctx.moveTo(26, -6);
+  ctx.quadraticCurveTo(40, 2, 30, 10);
+  ctx.quadraticCurveTo(20, 16, 6, 12);
+  ctx.stroke();
+  ctx.fillStyle = '#6b6257';
+  ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(125,115,101,0.50)';
+  ctx.beginPath(); ctx.ellipse(-6, -5, 20, 8, -0.15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6b6257';
+  ctx.beginPath(); ctx.arc(-28, -6, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-37, -14); ctx.lineTo(-33, -24); ctx.lineTo(-28, -14); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-25, -14); ctx.lineTo(-21, -23); ctx.lineTo(-17, -13); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#141b21';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(-32, -6, 3.2, 0.15, Math.PI - 0.15); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-23, -6, 3.2, 0.15, Math.PI - 0.15); ctx.stroke();
+  ctx.fillStyle = '#8d8577';
+  ctx.beginPath(); ctx.arc(-28, -1, 3.4, 0, Math.PI); ctx.fill();
+  ctx.strokeStyle = 'rgba(232,163,75,0.55)';   // warm rim along the back
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, -2, 29, 14, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.restore();
+}
+
 function sceneFront(ctx, st) {
   const took = st.flags.tookCoat;
   gradient(ctx, 0, 0, 1024, 480, '#16232e', '#0c141b');
@@ -373,25 +408,16 @@ function sceneWasher(ctx, st) {
   for (let i = 0; i < 7; i++) box(ctx, 806, 410 + i * 7, 98, 2, '#1c252b');
   if (st.flags.dryerOpen && !st.flags.ventSearched) box(ctx, 834, 418, 8, 30, '#e7d98a'); // glint
   if (!st.flags.catFed) {
-    box(ctx, 812, 372, 74, 34, '#6b6257');              // the cat, asleep on the warm grille
-    box(ctx, 812, 372, 74, 10, '#7d7365');
-    box(ctx, 876, 376, 12, 12, '#6b6257');
-    box(ctx, 826, 384, 7, 4, '#111'); box(ctx, 848, 384, 7, 4, '#111');
+    soot(ctx, 852, 396, 1.0);                          // the cat, asleep across the grille
     text(ctx, 'Z', 894, 380, '700 14px Georgia, serif', '#8d8577');
   } else {
-    box(ctx, 740, 438, 66, 30, '#6b6257');              // the cat, now on the warm floor
-    box(ctx, 740, 438, 66, 9, '#7d7365');
-    box(ctx, 796, 442, 11, 11, '#6b6257');
-    box(ctx, 752, 448, 7, 4, '#111'); box(ctx, 772, 448, 7, 4, '#111');
+    soot(ctx, 776, 452, 1.0);                          // the cat, now on the warm floor
   }
   // puddle, lit green by the exit sign
   box(ctx, 596, 436, 190, 60, 'rgba(60,140,110,0.35)');
   box(ctx, 944, 190, 8, 40, '#4fd1a0');
   if (st.flags.catFed && st.scene === 'washer') {
-    box(ctx, 700, 440, 66, 30, '#6b6257');              // the cat, now on the warm floor
-    box(ctx, 700, 440, 66, 9, '#7d7365');
-    box(ctx, 756, 444, 11, 11, '#6b6257');
-    box(ctx, 712, 450, 7, 4, '#111'); box(ctx, 732, 450, 7, 4, '#111');
+    soot(ctx, 736, 454, 1.0);                          // the cat, now on the warm floor
   }
   rain(ctx, 116, 100, 244, 200);
 }

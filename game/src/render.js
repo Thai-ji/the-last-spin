@@ -730,13 +730,13 @@ export function draw(ctx, st, opts) {
       const cy = ST + anchor[1] * (SH / DESIGN_H) + 3;
       let cx = anchor[0] - 8;
       for (const c of chips) {
-        const w = ctx.measureText(c).width + 24;
+        const w = ctx.measureText(c).width + 26;
         cx -= w;
         if (cx < 8) break;
-        rr(ctx, cx, cy, w, 26, 4);
+        rr(ctx, cx, cy, w, 28, 4);
         ctx.fillStyle = 'rgba(232,176,74,0.16)'; ctx.fill();
         ctx.strokeStyle = 'rgba(232,176,74,0.62)'; ctx.lineWidth = 1; ctx.stroke();
-        text(ctx, c, cx + 12, cy + 19, '700 18px Georgia, serif', C.warm);
+        text(ctx, c, cx + 13, cy + 20, '700 19px Georgia, serif', C.warm);
         cx -= 6;
       }
     }

@@ -1,0 +1,5 @@
+[
+  { "name": "1-front.jpg", "query": "?shot=start" },
+  { "name": "2-washer.jpg", "query": "?shot=washer" },
+  { "name": "3-boiler.jpg", "query": "?shot=boiler" }
+]

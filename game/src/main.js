@@ -137,8 +137,8 @@ function shotState(name) {
   // The cover: the coin box is already pried, coat 17 still hangs on the rail, Oda is already
   // remembering it. Nothing on screen contradicts any later state.
   if (name === 'start') {
-    st.flags = { ...st.flags, coinBoxPried: 1, catFed: 1, sawWindow: 1, done_P2: 1, tookCoat: 0 };
-    st.inv = ['ticket17', 'hanger', 'key', 'photo'];
+    st.flags = { ...st.flags, coinBoxPried: 1, catFed: 0, sawWindow: 1, done_P2: 1, tookCoat: 0 };
+    st.inv = ['ticket17', 'hanger', 'key', 'coins', 'photo'];
     st.mem = { met: true, pried: true, knows31: false, hang: false, take: false, peek: false };
     st.scene = 'front';
     queue = ['o_mem_pry_cover'];

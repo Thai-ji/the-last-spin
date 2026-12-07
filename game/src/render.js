@@ -1,4 +1,4 @@
-// 3 painted rooms · 17 hotspots · 8 items · 7 puzzles · 2 who remember · 3 endings
+﻿// 3 painted rooms · 16 hotspots · 8 items · 7 puzzles · 1 NPC who remembers · 3 endings
 // Every visible thing: the header (title, place, memory bar), the counts banner, the three scenes,
 // the dialogue line, the inventory strip and the letter. Drawing is pure: (ctx, state) -> pixels.
 
@@ -73,13 +73,13 @@ export function counts() {
   let hotspots = 0;
   for (const s of Object.values(SCENES)) hotspots += s.hotspots.length;
   const items = Object.keys(ITEMS).length;
-  return { rooms, hotspots, items, puzzles: 7, remember: 2, endings: 3 };
+  return { rooms, hotspots, items, puzzles: 7, remember: 1, endings: 3 };
 }
 export function bannerLines() {
   const c = counts();
   return [
-    `${c.rooms} PAINTED ROOMS · ${c.hotspots} HOTSPOTS · ${c.items} ITEMS`,
-    `${c.puzzles} STORY PUZZLES · ${c.remember} WHO REMEMBER · ${c.endings} ENDINGS`,
+    `${c.remember} NPC WHO REMEMBERS WHAT YOU DID`,
+    `${c.puzzles} STORY PUZZLES · ${c.endings} ENDINGS`,
   ];
 }
 function memoryString(st) {
@@ -106,9 +106,9 @@ function drawHeader(ctx, st) {
 
   // counts banner, two right-aligned lines at 22px so it cannot run into the title
   const lines = bannerLines();
-  const bw = Math.max(...lines.map((l) => (ctx.font = '700 21px Georgia, serif', ctx.measureText(l).width)));
-  box(ctx, W - bw - 40, 10, bw + 28, 60, 'rgba(232,176,74,0.10)');
-  lines.forEach((l, i) => text(ctx, l, W - 26, 36 + i * 27, '700 21px Georgia, serif', C.warm, 'right'));
+  const bw = Math.max(...lines.map((l) => (ctx.font = '700 24px Georgia, serif', ctx.measureText(l).width)));
+  box(ctx, W - bw - 40, 8, bw + 28, 64, 'rgba(232,176,74,0.10)');
+  lines.forEach((l, i) => text(ctx, l, W - 26, 36 + i * 28, '700 24px Georgia, serif', C.warm, 'right'));
 
   // memory bars, second row: two bars that must both fit inside the width
   let fs = 19;
@@ -120,7 +120,7 @@ function drawHeader(ctx, st) {
     return ctx.measureText(a).width + (b ? 34 + ctx.measureText(b).width : 0);
   };
   // the cat gets its own bar only when there is room for both
-  if (st.flags.catFed) {
+  if (st.flags.catFed && st.scene === 'washer') {
     cm = 'THE CAT REMEMBERS: you fed it' + (st.flags.ventSearched ? ' · the paper was warm' : '');
     while (fs > 14 && measure(mem, cm) > room) fs -= 1;
     if (measure(mem, cm) > room) cm = 'THE CAT REMEMBERS: fed';
@@ -350,7 +350,7 @@ function sceneWasher(ctx, st) {
   // puddle, lit green by the exit sign
   box(ctx, 596, 436, 190, 60, 'rgba(60,140,110,0.35)');
   box(ctx, 944, 190, 8, 40, '#4fd1a0');
-  if (st.flags.catFed) {
+  if (st.flags.catFed && st.scene === 'washer') {
     box(ctx, 700, 440, 66, 30, '#6b6257');              // the cat, now on the warm floor
     box(ctx, 700, 440, 66, 9, '#7d7365');
     box(ctx, 756, 444, 11, 11, '#6b6257');
@@ -381,7 +381,7 @@ function sceneBoiler(ctx, st) {
   box(ctx, 150, 268, 60, 30, '#3a1a0c');
   box(ctx, 136, 420, 170, 10, '#1a0c05');
   // cat relocates here when fed (warm spot)
-  if (st.flags.catFed) {
+  if (st.flags.catFed && st.scene === 'washer') {
     box(ctx, 150, 250, 54, 26, '#6b6257');
     box(ctx, 150, 250, 54, 8, '#7d7365');
   }

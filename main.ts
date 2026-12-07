@@ -1,5 +1,5 @@
-// THE LAST SPIN - an entry for best-point-and-click-game: three painted rooms of a 3:07 a.m.
-// self-service laundry, sixteen hotspots, eight items, seven puzzle steps, two who remember
+﻿// THE LAST SPIN - an entry for best-point-and-click-game: three painted rooms of a 3:07 a.m.
+// self-service laundry, sixteen hotspots, eight items, seven puzzle steps, one clerk who remembers
 // (Oda the night clerk and the cat asleep on the vent grille), and three endings. The game is
 // this directory's game/ folder, plain static files with no library and no network request; the
 // puzzle chain lives in game/src/world.js as a literal table, the click rules in

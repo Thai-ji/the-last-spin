@@ -1,4 +1,4 @@
-// 3 painted rooms · 17 hotspots · 8 items · 7 puzzles · 1 NPC who remembers · 3 endings
+﻿// 3 painted rooms · 16 hotspots · 8 items · 7 puzzles · 1 NPC who remembers · 3 endings
 // The whole game as data: rooms and their hotspots, the seven-step puzzle chain, the three endings
 // and the one derived condition the player has to work out for themselves (knowsAddress).
 // Rules are a literal table so a reader can count the chain; no rule hides inside a click handler.
@@ -33,7 +33,7 @@ export const SCENES = {
     name: 'Front desk',
     exits: [{ to: 'washer', rect: [8, 186, 84, 240], label: 'LAUNDRY' }],
     hotspots: [
-      { id: 'rail', rect: [350, 92, 210, 120], label: 'Coat rail', key: true, pill: [350, 52] },
+      { id: 'rail', rect: [350, 92, 210, 120], label: 'Your coat - 17', key: true, pill: [350, 52] },
       { id: 'coinbox', rect: [430, 340, 130, 90], label: 'Coin box', key: true, pill: [430, 302] },
       { id: 'ledger', rect: [230, 336, 130, 74], label: 'Ledger', key: true, pill: [230, 298] },
       { id: 'oda', rect: [712, 110, 104, 360], label: 'Oda', key: true, pill: [706, 24] },
@@ -68,7 +68,7 @@ export const SCENES = {
   },
 };
 
-// The two who remember. Each one changes the world when it remembers: Oda says it out loud,
+// The one NPC who remembers, and the cat. Oda says it out loud;
 // the cat moves off the grille and lets the letter out of the vent.
 export const NPCS = [
   {
@@ -83,6 +83,7 @@ export const NPCS = [
     id: 'cat',
     name: 'The cat',
     role: 'sleeps across the vent grille in the laundry room',
+    npc: false,
     remembers: ['fed'],
     effect: 'fed, it steps off the grille and the letter in the vent can be reached',
     gates: ['P6'],

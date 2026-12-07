@@ -16,7 +16,7 @@ export const LINES = {
   o_mem_pry_set: { who: 'oda', text: 'That noise you made—' },
   o_mem_pry_set_2: { who: 'oda', text: "—I'm not asking." },
   o_mem_pry_cover: { who: 'oda', text: 'That noise you made. I am not asking what you opened.' },
-  o_mem_pry_recall: { who: 'oda', text: "The key in the drawer. You used it on the box, didn't you. That lock is newer than the drawer." },
+  o_mem_pry_recall: { who: 'oda', text: "The key from that drawer. You used it on the panel. That lock's newer than the drawer." },
   o_mem_31_set: { who: 'oda', text: 'Thirty-one. Forty-one days.' },
   o_mem_31_recall: { who: 'oda', text: "His ticket has an address on it. I never read it out. I don't read out other people's addresses." },
   o_mem_hang: { who: 'oda', text: 'Back on the rail. Good.' },

@@ -275,7 +275,10 @@ function sceneFront(ctx, st) {
   // door to the street (right) with the mail slot
   box(ctx, 856, 120, 160, 350, '#2a1f18', '#5d4636', 4);
   box(ctx, 870, 306, 96, 30, '#120c08', '#6b5240', 2);
-  text(ctx, 'STREET', 936, 450, '13px Georgia, serif', C.dim, 'center');
+  // the shop's own street plate: this is the "B" the ledger blurs
+  box(ctx, 884, 428, 104, 40, '#241a13', '#6b5240', 2);
+  text(ctx, 'BRANNOCK', 936, 446, '13px Georgia, serif', C.warm, 'center');
+  text(ctx, 'ST', 936, 462, '12px Georgia, serif', C.dim, 'center');
 
   // mop and bucket by the laundry door
   box(ctx, 104, 452, 44, 20, '#4a5a63', '#2f3a42', 2);

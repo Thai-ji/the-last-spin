@@ -1,9 +1,9 @@
-﻿// 3 painted rooms · 16 hotspots · 8 items · 7 puzzles · 1 NPC who remembers · 3 endings
+// 3 painted rooms · 16 hotspots · 8 items · 7 puzzles · 1 NPC who remembers · 3 endings
 // Every visible thing: the header (title, place, memory bar), the counts banner, the three scenes,
 // the dialogue line, the inventory strip and the letter. Drawing is pure: (ctx, state) -> pixels.
 
 import { LINES } from './lines.js';
-import { SCENES, ITEMS, names } from './world.js';
+import { SCENES, ITEMS, names, knowsAddress } from './world.js';
 
 export const W = 1024;
 export const H = 640;
@@ -96,6 +96,29 @@ function memoryString(st) {
 }
 
 export function memoryText(st) { return memoryString(st); }
+
+// The clue strip: the address is three pieces, and the game shows which two you hold.
+// It is state-driven — it appears the moment you read the ledger and disappears once
+// you know the address — so the cover is a frame from the game, not a caption.
+export function clueLine(st) {
+  if (!st.flags.readLedger || knowsAddress(st)) return null;
+  return 'CLUES · ledger "B▮▮▮▮ ST" · plate 4 · the letter is still missing';
+}
+
+function drawClues(ctx, st) {
+  const s = clueLine(st);
+  if (!s) return;
+  let fs = 24;
+  ctx.font = `${fs}px Georgia, serif`;
+  while (fs > 18 && ctx.measureText(s).width > 764) { fs -= 1; ctx.font = `${fs}px Georgia, serif`; }
+  const tw = ctx.measureText(s).width;
+  const x = W - 24 - (tw + 34);
+  const y = SCENE_TOP + SCENE_H - 46;
+  rr(ctx, x, y, tw + 34, 38, 8);
+  ctx.fillStyle = 'rgba(6,10,14,0.90)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(232,176,74,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, s, x + 17, y + 26, `${fs}px Georgia, serif`, C.warm);
+}
 
 // ---------------------------------------------------------------- header
 function drawHeader(ctx, st) {
@@ -707,6 +730,7 @@ export function draw(ctx, st, opts) {
   }
 
   drawDialogue(ctx, st, o.lines || ['n_open']);
+  drawClues(ctx, st);
   drawInventory(ctx, st, o.sel);
   if (st.letterOpen) drawLetter(ctx);
 }

@@ -7,9 +7,9 @@ import { SCENES, ITEMS, names, knowsAddress } from './world.js';
 
 export const W = 1024;
 export const H = 640;
-export const HEADER = 104;     // title + the two memory bars + counts banner
-export const SCENE_TOP = 104;
-export const SCENE_H = 416;    // scene is drawn in 0..480 design space, scaled to 416
+export const HEADER = 124;     // title + the state panel (memory line, clue line) + counts banner
+export const SCENE_TOP = 124;
+export const SCENE_H = 390;    // scene is drawn in 0..480 design space, scaled to 390
 export const DESIGN_H = 480;
 export const DIALOGUE_TOP = 514;
 export const INVENTORY_TOP = 586;
@@ -97,27 +97,14 @@ function memoryString(st) {
 
 export function memoryText(st) { return memoryString(st); }
 
-// The clue strip: the address is three pieces, and the game shows which two you hold.
+// The clue line: the address is three pieces, and the game shows which two you hold.
 // It is state-driven — it appears the moment you read the ledger and disappears once
 // you know the address — so the cover is a frame from the game, not a caption.
+// It lives inside the header's state panel, never over the scene: a clue that hides the
+// ledger it points at is worse than no clue.
 export function clueLine(st) {
   if (!st.flags.readLedger || knowsAddress(st)) return null;
   return 'CLUES · ledger "B▮▮▮▮ ST" · plate 4 · the letter is still missing';
-}
-
-function drawClues(ctx, st) {
-  const s = clueLine(st);
-  if (!s) return;
-  let fs = 24;
-  ctx.font = `${fs}px Georgia, serif`;
-  while (fs > 18 && ctx.measureText(s).width > 764) { fs -= 1; ctx.font = `${fs}px Georgia, serif`; }
-  const tw = ctx.measureText(s).width;
-  const x = W - 24 - (tw + 34);
-  const y = SCENE_TOP + SCENE_H - 46;
-  rr(ctx, x, y, tw + 34, 38, 8);
-  ctx.fillStyle = 'rgba(6,10,14,0.90)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(232,176,74,0.45)'; ctx.lineWidth = 1; ctx.stroke();
-  text(ctx, s, x + 17, y + 26, `${fs}px Georgia, serif`, C.warm);
 }
 
 // ---------------------------------------------------------------- header
@@ -125,40 +112,27 @@ function drawHeader(ctx, st) {
   box(ctx, 0, 0, W, HEADER, '#070b0f');
   box(ctx, 0, HEADER - 2, W, 2, '#24343f');
   text(ctx, names.game, 24, 40, '700 30px Georgia, serif', C.text);
-  text(ctx, `${names.place} · 3:07 a.m.`, 24, 66, '17px Georgia, serif', C.dim);
 
-  // counts banner, two right-aligned lines at 22px so it cannot run into the title
+  // counts banner, two right-aligned lines at 24px so it cannot run into the title
   const lines = bannerLines();
   const bw = Math.max(...lines.map((l) => (ctx.font = '700 24px Georgia, serif', ctx.measureText(l).width)));
-  box(ctx, W - bw - 40, 8, bw + 28, 64, 'rgba(232,176,74,0.10)');
-  lines.forEach((l, i) => text(ctx, l, W - 26, 36 + i * 28, '700 24px Georgia, serif', C.warm, 'right'));
+  box(ctx, W - bw - 40, 4, bw + 28, 60, 'rgba(232,176,74,0.10)');
+  lines.forEach((l, i) => text(ctx, l, W - 26, 34 + i * 28, '700 24px Georgia, serif', C.warm, 'right'));
 
-  // memory bars, second row: two bars that must both fit inside the width
+  // one state panel, two lines: what Oda remembers, and which clues the player holds.
+  // the clue line is state, not decoration: it shows while the address is two parts of three.
+  const mem = memoryString(st);
+  const clues = clueLine(st);
   let fs = 19;
-  let mem = memoryString(st);
-  let cm = null;
-  const room = W - 48;
-  const measure = (a, b) => {
-    ctx.font = `${fs}px Georgia, serif`;
-    return ctx.measureText(a).width + (b ? 34 + ctx.measureText(b).width : 0);
-  };
-  // the cat is a mechanism, not an NPC: it gets no memory bar (locked 00:45)
-  while (fs > 14 && measure(mem, cm) > room) fs -= 1;
   ctx.font = `${fs}px Georgia, serif`;
-  const mw = ctx.measureText(mem).width;
-  let x = 24;
-  rr(ctx, x, 74, mw + 20, 30, 6);
-  ctx.fillStyle = 'rgba(95,176,201,0.10)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(95,176,201,0.55)'; ctx.lineWidth = 1; ctx.stroke();
-  text(ctx, mem, x + 10, 96, `${fs}px Georgia, serif`, C.accent);
-  if (cm) {
-    x += mw + 34;
-    const cw2 = ctx.measureText(cm).width;
-    rr(ctx, x, 74, cw2 + 20, 30, 6);
-    ctx.fillStyle = 'rgba(232,176,74,0.10)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(232,176,74,0.5)'; ctx.lineWidth = 1; ctx.stroke();
-    text(ctx, cm, x + 10, 96, `${fs}px Georgia, serif`, C.warm);
+  while (fs > 15 && Math.max(ctx.measureText(mem).width, clues ? ctx.measureText(clues).width : 0) > W - 80) {
+    fs -= 1; ctx.font = `${fs}px Georgia, serif`;
   }
+  rr(ctx, 24, 68, W - 48, 52, 6);
+  ctx.fillStyle = 'rgba(95,176,201,0.09)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(95,176,201,0.50)'; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, mem, 40, 92, `${fs}px Georgia, serif`, C.accent);
+  if (clues) text(ctx, clues, 40, 115, `${fs}px Georgia, serif`, C.warm);
 }
 
 // ---------------------------------------------------------------- scenes
@@ -730,7 +704,6 @@ export function draw(ctx, st, opts) {
   }
 
   drawDialogue(ctx, st, o.lines || ['n_open']);
-  drawClues(ctx, st);
   drawInventory(ctx, st, o.sel);
   if (st.letterOpen) drawLetter(ctx);
 }

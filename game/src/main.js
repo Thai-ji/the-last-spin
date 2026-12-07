@@ -1,6 +1,6 @@
 // Boot, input and the shot mode the screenshot script drives. The game runs at a fixed 1024x640 and
 // scales to the window, so one canvas covers the judge's 768 wide sheet and a full desktop window.
-import { W, H, HEADER, SCENE_TOP, SCENE_H, DESIGN_H, DIALOGUE_TOP, INVENTORY_TOP, draw, counts, memoryText, clueLine } from './render.js';
+import { W, H, HEADER, SCENE_TOP, SCENE_H, DESIGN_H, DIALOGUE_TOP, INVENTORY_TOP, draw, counts, memoryText, clueLine, chipsOf } from './render.js';
 import { SCENES, initialState, ITEMS, names } from './world.js';
 import { click, readLetter, knowsAddress } from './rules.js';
 import { LINES } from './lines.js';
@@ -58,9 +58,10 @@ function apply(res) {
   if (res.ending) queue.push('plr_end');
   redraw();
 }
+let shotName = null;
 function redraw() {
   const shown = queue.slice(0, 1);
-  draw(ctx, st, { lines: shown, pills: pills(), sel: st.selected });
+  draw(ctx, st, { lines: shown, pills: pills(), sel: st.selected, compact: !!shotName && shotName !== 'start' });
   if (status) {
     const c = counts();
     status.textContent = `${names.game} · ${c.rooms} rooms · ${c.hotspots} hotspots · ${c.items} items · ${c.puzzles} puzzles · ${c.remember} who remember · ${c.endings} endings`;
@@ -78,6 +79,7 @@ function redraw() {
     ending: st.ending,
     mem: memoryText(st),
     clues: clueLine(st),
+    chips: chipsOf(st),
   };
 }
 
@@ -174,6 +176,7 @@ function shotState(name) {
 
 const q = new URLSearchParams(location.search);
 const shot = q.get('shot');
+  shotName = shot;
 if (shot) {
   shotState(shot);
   redraw();

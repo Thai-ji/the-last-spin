@@ -1,4 +1,4 @@
-﻿// Five-element self check for the cover, measured on pixels rather than on the data that produced
+// Five-element self check for the cover, measured on pixels rather than on the data that produced
 // them. Serves game/, opens the real page in headless Chrome over CDP at 1024x640, reads what the
 // renderer says it drew, then samples the canvas where each thing must be. Exits non-zero on a miss.
 import { createServer } from 'node:http';
@@ -125,8 +125,8 @@ add('4 a dialogue line', px.dialogueBright > 400 && dbg.lineText.length > 10,
   `${px.dialogueBright} bright glyph px: "${dbg.lineText}"`);
 add('5 inventory strip with objects', px.invFilled >= 2 && dbg.inv.length >= 2,
   `${px.invFilled} filled slots holding ${dbg.inv.join(', ')}`);
-add('memory bar carries a memory', /you pried|you read|you took|you hung/.test(dbg.mem) && !/—$/.test(dbg.mem),
-  `header: "${dbg.mem}"`);
+add('memory is worn, not stated', Array.isArray(dbg.chips) && dbg.chips.length >= 2,
+  `chips on Oda: ${(dbg.chips || []).join(' | ')}`);
 const at768 = { dialogue: 26 * 0.75, pills: 21 * 0.75, banner: 24 * 0.75, inventory: 17 * 0.75 };
 add('banner reads at 768 wide', at768.banner >= 16, `banner `+at768.banner+`px at 768 (24px native)`);
 add('readable at 768 wide', Math.min(...Object.values(at768)) >= 12,

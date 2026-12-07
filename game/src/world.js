@@ -1,4 +1,4 @@
-ï»¿// 3 painted rooms Â· 16 hotspots Â· 8 items Â· 7 puzzles Â· 1 NPC who remembers Â· 3 endings
+// 3 painted rooms ¡¤ 16 hotspots ¡¤ 8 items ¡¤ 7 puzzles ¡¤ 1 NPC who remembers ¡¤ 3 endings
 // The whole game as data: rooms and their hotspots, the seven-step puzzle chain, the three endings
 // and the one derived condition the player has to work out for themselves (knowsAddress).
 // Rules are a literal table so a reader can count the chain; no rule hides inside a click handler.
@@ -36,7 +36,7 @@ export const SCENES = {
       { id: 'rail', rect: [350, 92, 210, 120], label: 'Your coat - 17', key: true, pill: [350, 52] },
       { id: 'coinbox', rect: [430, 340, 130, 90], label: 'Coin box', key: true, pill: [430, 302] },
       { id: 'ledger', rect: [230, 336, 130, 74], label: 'Ledger', key: true, pill: [230, 298] },
-      { id: 'oda', rect: [712, 110, 104, 360], label: 'Oda', key: true, pill: [706, 24] },
+      { id: 'oda', rect: [712, 110, 104, 360], label: 'Oda', key: true, pill: [706, 12] },
       { id: 'headset', rect: [244, 286, 46, 26], label: 'Headset' },
       { id: 'window', rect: [110, 96, 220, 224], label: 'Street window' },
       { id: 'doorslot', rect: [870, 306, 96, 30], label: 'Door slot' },
@@ -51,7 +51,7 @@ export const SCENES = {
     ],
     hotspots: [
       { id: 'dryer2', rect: [726, 140, 92, 220], label: 'Dryer 2', key: true, pill: [700, 100] },
-      { id: 'vent', rect: [800, 366, 110, 94], label: 'Vent grille', key: true, pill: [806, 356] },
+      { id: 'vent', rect: [800, 366, 110, 94], label: 'Vent grille', key: true, pill: [806, 330] },
       { id: 'washerRow', rect: [116, 140, 486, 220], label: 'Washers', key: true, pill: [200, 100] },
       { id: 'dryer1', rect: [630, 140, 84, 220], label: 'Dryer 1' },
     ],

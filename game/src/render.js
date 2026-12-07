@@ -7,9 +7,9 @@ import { SCENES, ITEMS, names, knowsAddress } from './world.js';
 
 export const W = 1024;
 export const H = 640;
-export const HEADER = 124;     // title + the state panel (memory line, clue line) + counts banner
-export const SCENE_TOP = 124;
-export const SCENE_H = 390;    // scene is drawn in 0..480 design space, scaled to 390
+export const HEADER = 104;     // title + counts banner + the clue panel
+export const SCENE_TOP = 108;
+export const SCENE_H = 406;    // scene is drawn in 0..480 design space, scaled to 406
 export const DESIGN_H = 480;
 export const DIALOGUE_TOP = 514;
 export const INVENTORY_TOP = 586;
@@ -108,10 +108,13 @@ export function clueLine(st) {
 }
 
 // ---------------------------------------------------------------- header
-function drawHeader(ctx, st) {
+function drawHeader(ctx, st, compact) {
+  // the two room shots carry no header at all: at 382px a repeated title and banner is
+  // mush that steals a sixth of the cell, so the room simply runs to the top edge.
+  if (compact) return;
   box(ctx, 0, 0, W, HEADER, '#070b0f');
   box(ctx, 0, HEADER - 2, W, 2, '#24343f');
-  text(ctx, names.game, 24, 40, '700 30px Georgia, serif', C.text);
+  text(ctx, names.game, 24, 32, '700 28px Georgia, serif', C.text);
 
   // counts banner, two right-aligned lines at 24px so it cannot run into the title
   const lines = bannerLines();
@@ -119,20 +122,31 @@ function drawHeader(ctx, st) {
   box(ctx, W - bw - 40, 4, bw + 28, 60, 'rgba(232,176,74,0.10)');
   lines.forEach((l, i) => text(ctx, l, W - 26, 34 + i * 28, '700 24px Georgia, serif', C.warm, 'right'));
 
-  // one state panel, two lines: what Oda remembers, and which clues the player holds.
-  // the clue line is state, not decoration: it shows while the address is two parts of three.
-  const mem = memoryString(st);
+  // one clue panel. The memory itself is not a bar any more: it is a chip worn by the
+  // person who remembers, drawn over the scene next to her name (see drawChips).
   const clues = clueLine(st);
+  if (!clues) return;
   let fs = 19;
   ctx.font = `${fs}px Georgia, serif`;
-  while (fs > 15 && Math.max(ctx.measureText(mem).width, clues ? ctx.measureText(clues).width : 0) > W - 80) {
-    fs -= 1; ctx.font = `${fs}px Georgia, serif`;
-  }
-  rr(ctx, 24, 68, W - 48, 52, 6);
+  while (fs > 15 && ctx.measureText(clues).width > W - 80) { fs -= 1; ctx.font = `${fs}px Georgia, serif`; }
+  rr(ctx, 24, 68, W - 48, 34, 6);
   ctx.fillStyle = 'rgba(95,176,201,0.09)'; ctx.fill();
   ctx.strokeStyle = 'rgba(95,176,201,0.50)'; ctx.lineWidth = 1; ctx.stroke();
-  text(ctx, mem, 40, 92, `${fs}px Georgia, serif`, C.accent);
-  if (clues) text(ctx, clues, 40, 115, `${fs}px Georgia, serif`, C.warm);
+  text(ctx, clues, 38, 91, `${fs}px Georgia, serif`, C.warm);
+}
+
+// Oda's nameplate, and under it the chips she wears: each one is an event the player
+// actually did, read from st.mem, never drawn for the shot alone.
+export function chipsOf(st) {
+  const m = st.mem;
+  const out = [];
+  if (m.pried) out.push('PRIED THE COIN BOX');
+  if (m.knows31) out.push('READ THE LEDGER');
+  if (m.take) out.push('TOOK THE COAT');
+  if (m.hang) out.push('HUNG IT BACK');
+  if (m.peek) out.push('READ THE LETTER');
+  if (st.flags.sawWindow) out.push('WATCHED THE STREET');
+  return out.slice(0, 3);
 }
 
 // ---------------------------------------------------------------- scenes
@@ -675,13 +689,16 @@ function atmosphere(ctx, st) {
 export function draw(ctx, st, opts) {
   const o = opts || {};
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const compact = !!o.compact;                       // the two room shots: no banner, a slim bar
+  const ST = compact ? 0 : SCENE_TOP;
+  const SH = DIALOGUE_TOP - ST;
   ctx.fillStyle = C.night; ctx.fillRect(0, 0, W, H);
-  drawHeader(ctx, st);
+  drawHeader(ctx, st, compact);
 
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, SCENE_TOP, W, SCENE_H); ctx.clip();
-  ctx.translate(0, SCENE_TOP);
-  ctx.scale(1, SCENE_H / DESIGN_H);
+  ctx.beginPath(); ctx.rect(0, ST, W, SH); ctx.clip();
+  ctx.translate(0, ST);
+  ctx.scale(1, SH / DESIGN_H);
   (PAINT[st.scene] || sceneFront)(ctx, st);
   atmosphere(ctx, st);
   ctx.restore();
@@ -696,11 +713,33 @@ export function draw(ctx, st, opts) {
     const tw = ctx.measureText(label).width + 22;
     const anchor = hs.pill || [hs.rect[0], hs.rect[1] - 34];
     const px = Math.min(Math.max(anchor[0], 6), W - tw - 6);
-    const py = SCENE_TOP + anchor[1] * (SCENE_H / DESIGN_H);
+    const py = ST + anchor[1] * (SH / DESIGN_H);
     rr(ctx, px, py, tw, 32, 16);
     ctx.fillStyle = C.pill; ctx.fill();
     ctx.strokeStyle = C.pillLine; ctx.lineWidth = 1; ctx.stroke();
     text(ctx, label, px + 11, py + 23, '21px Georgia, serif', C.text);
+  }
+
+  // the chips Oda wears: on the same row as her nameplate, running left from it, so they
+  // never sit on her head. Only on the person who hands them out, and only when true.
+  if (!compact && show.includes('oda') && st.scene === 'front') {
+    const chips = chipsOf(st);
+    if (chips.length) {
+      const hs = SCENES.front.hotspots.find((x) => x.id === 'oda');
+      const anchor = hs.pill || [hs.rect[0], hs.rect[1] - 34];
+      const cy = ST + anchor[1] * (SH / DESIGN_H) + 3;
+      let cx = anchor[0] - 8;
+      for (const c of chips) {
+        const w = ctx.measureText(c).width + 24;
+        cx -= w;
+        if (cx < 8) break;
+        rr(ctx, cx, cy, w, 26, 4);
+        ctx.fillStyle = 'rgba(232,176,74,0.16)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(232,176,74,0.62)'; ctx.lineWidth = 1; ctx.stroke();
+        text(ctx, c, cx + 12, cy + 19, '700 18px Georgia, serif', C.warm);
+        cx -= 6;
+      }
+    }
   }
 
   drawDialogue(ctx, st, o.lines || ['n_open']);

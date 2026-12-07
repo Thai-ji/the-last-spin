@@ -94,8 +94,8 @@ export const NPCS = [
 // 7 puzzles, in order. need: flags that must be true (or items held) before the step exists.
 // give: items that enter the inventory. set: flags. mem: what Oda takes note of.
 export const PUZZLES = [
-  { id: 'P1', at: 'rail', item: 'ticket17', need: [], give: ['ownCoat', 'ticket31'], set: { tookCoat: 1 }, say: 'p1_rail' },
-  { id: 'P2', at: 'coinbox', item: 'hanger', need: [], give: ['key', 'coins', 'photo'], set: { coinBoxPried: 1 }, mem: 'pried', say: 'p2_coinbox' },
+  { id: 'P1', at: 'rail', item: 'ticket17', need: [], give: ['ownCoat', 'ticket31', 'photo'], set: { tookCoat: 1 }, say: 'p1_rail' },
+  { id: 'P2', at: 'coinbox', item: 'hanger', need: [], give: ['key', 'coins'], set: { coinBoxPried: 1 }, mem: 'pried', say: 'p2_coinbox' },
   { id: 'P3', at: 'padlock', item: 'key', need: [], set: { padlockOpen: 1 }, say: 'p3_padlock' },
   { id: 'P4', at: 'breaker', item: null, need: ['padlockOpen'], set: { powerOff: 1 }, say: 'p4_breaker' },
   { id: 'P5', at: 'dryer2', item: null, need: ['powerOff'], set: { dryerOpen: 1 }, say: 'p5_dryer' },

@@ -26,9 +26,10 @@ const say = (r) => r.lines.map((k) => LINES[k] && LINES[k].text).join(' / ');
   let r = use(st, 'rail', 'ticket17');
   ok(has(st, 'ownCoat') && has(st, 'ticket31'), 'P1 rail: ticket 17 gives your coat and ticket 31');
   ok(st.flags.tookCoat === 1, 'P1 marks the coat taken');
+  ok(has(st, 'photo'), 'the photo was in your own coat pocket, so P1 brings it in');
 
   r = use(st, 'coinbox', 'hanger');
-  ok(has(st, 'key') && has(st, 'coins') && has(st, 'photo'), 'P2 coin box: hanger gives key, coins, photo');
+  ok(has(st, 'key') && has(st, 'coins'), 'P2 coin box: hanger gives key and coins, no photo');
   ok(st.mem.pried === true, 'P2 is remembered by Oda');
 
   // first talk is the introduction; the memory comes on the next one

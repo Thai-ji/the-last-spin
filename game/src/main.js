@@ -1,4 +1,4 @@
-// Boot, input and the shot mode the screenshot script drives. The game runs at a fixed 1024x640 and
+﻿// Boot, input and the shot mode the screenshot script drives. The game runs at a fixed 1024x640 and
 // scales to the window, so one canvas covers the judge's 768 wide sheet and a full desktop window.
 import { W, H, HEADER, SCENE_TOP, SCENE_H, DESIGN_H, DIALOGUE_TOP, INVENTORY_TOP, draw, counts, memoryText } from './render.js';
 import { SCENES, initialState, ITEMS, names } from './world.js';
@@ -138,7 +138,7 @@ function shotState(name) {
   // remembering it. Nothing on screen contradicts any later state.
   if (name === 'start') {
     st.flags = { ...st.flags, coinBoxPried: 1, catFed: 0, sawWindow: 1, done_P2: 1, tookCoat: 0 };
-    st.inv = ['ticket17', 'hanger', 'key', 'coins', 'photo'];
+    st.inv = ['ticket17', 'hanger', 'key', 'coins'];
     st.mem = { met: true, pried: true, knows31: false, hang: false, take: false, peek: false };
     st.scene = 'front';
     queue = ['o_mem_pry_cover'];

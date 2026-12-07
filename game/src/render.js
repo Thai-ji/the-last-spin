@@ -210,11 +210,43 @@ function oda(ctx, x, footY, s) {
   ctx.restore();
   box(ctx, x - 8 * k, y - 168 * k, 4 * k, 3 * k, '#3a2a20');      // eyes, two dashes
   box(ctx, x + 4 * k, y - 168 * k, 4 * k, 3 * k, '#3a2a20');
+  box(ctx, x - 7.7 * k, y - 167.7 * k, 1 * k, 1 * k, 'rgba(246,238,226,0.55)');   // a catchlight
+  box(ctx, x + 4.3 * k, y - 167.7 * k, 1 * k, 1 * k, 'rgba(246,238,226,0.55)');
   box(ctx, x - 3 * k, y - 162 * k, 6 * k, 2 * k, '#a8785f');      // mouth line
+  // a folded towel over her forearm: she is at work, and a cloth hanging where the arm
+  // is makes the silhouette read as a person doing a job, not a dark shape standing still
+  ctx.save();
+  ctx.fillStyle = '#9dacb3';
+  ctx.beginPath();
+  ctx.moveTo(x - 38 * k, y - 95 * k);
+  ctx.lineTo(x - 20 * k, y - 97 * k);
+  ctx.lineTo(x - 19 * k, y - 50 * k);
+  ctx.lineTo(x - 40 * k, y - 47 * k);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath();
+  ctx.moveTo(x - 38 * k, y - 95 * k);
+  ctx.lineTo(x - 20 * k, y - 97 * k);
+  ctx.lineTo(x - 20 * k, y - 90 * k);
+  ctx.lineTo(x - 38 * k, y - 88 * k);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(30,42,50,0.24)';          // the fold where the cloth bends over the arm
+  ctx.fillRect(x - 29 * k, y - 93 * k, 2.5 * k, 44 * k);
+  ctx.fillStyle = 'rgba(30,42,50,0.16)';
+  ctx.fillRect(x - 40 * k, y - 50 * k, 21 * k, 3 * k);
+  // the hand, drawn over the cloth, so she is holding it and not standing behind it
+  box(ctx, x - 37 * k, y - 96 * k, 9 * k, 9 * k, C.skin);
+  ctx.restore();
   // rim light: warm on the window side, cold along the top of the shoulders
   box(ctx, x - 16.5 * k, y - 174 * k, 2.5 * k, 26 * k, 'rgba(232,163,75,0.55)');
   box(ctx, x - 27 * k, y - 141 * k, 54 * k, 2 * k, 'rgba(217,242,239,0.32)');
   box(ctx, x - 27 * k, y - 140 * k, 3 * k, 56 * k, 'rgba(232,163,75,0.28)');
+  // and a colder edge on the side away from the window, so she is lit from one side
+  // instead of being a flat dark cut-out
+  box(ctx, x + 24 * k, y - 140 * k, 2.5 * k, 54 * k, 'rgba(217,242,239,0.22)');
+  box(ctx, x + 8 * k, y - 176 * k, 2 * k, 22 * k, 'rgba(217,242,239,0.18)');
   // headphones, no cable, no light
   box(ctx, x - 19 * k, y - 178 * k, 7 * k, 18 * k, '#101418');
   box(ctx, x + 12 * k, y - 178 * k, 7 * k, 18 * k, '#101418');
@@ -606,11 +638,217 @@ function vignette(ctx, w, h, a) {
   ctx.fillRect(0, 0, w, h);
 }
 
+// ---------------------------------------------------------------- surfaces
+// A wall is not one colour and a floor is not one sheen. Damp runs down from the
+// ceiling and pools at the skirting; tiles show up only because their seams catch a
+// little light; the floor is dry here and wet there. All of it stays low-frequency:
+// at 768 wide a fine texture is just JPEG noise, which reads worse than flat paint.
+function dampRun(ctx, x, w, y0, y1, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, 'rgba(92,122,140,0)');
+  g.addColorStop(0.7, 'rgba(92,122,140,' + a + ')');
+  g.addColorStop(1, 'rgba(122,152,168,' + (a * 1.5) + ')');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x, y0);
+  ctx.lineTo(x + w, y0);
+  ctx.lineTo(x + w * 1.5, y1);          // water fans out as it falls
+  ctx.lineTo(x - w * 0.2, y1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function tileWall(ctx, y0, y1, a) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(198,222,232,' + a + ')';
+  ctx.lineWidth = 1;
+  const step = 34;
+  for (let y = y0; y <= y1; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+  }
+  for (let row = 0; y0 + row * step < y1; row++) {
+    const top = y0 + row * step;
+    const bot = Math.min(top + step, y1);
+    for (let x = (row % 2) * 46; x < 1024; x += 92) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function brickWall(ctx, y0, y1, a) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(214,180,150,' + a + ')';
+  ctx.lineWidth = 1;
+  const step = 24;
+  for (let y = y0; y <= y1; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+  }
+  for (let row = 0; y0 + row * step < y1; row++) {
+    const top = y0 + row * step;
+    for (let x = (row % 2) * 23; x < 1024; x += 46) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + step); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// Dry floor sucks the light out; wet floor gives it back. Painted as soft ellipses so
+// the ground has regions instead of one even sheen.
+function floorDamp(ctx, patches) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  for (const p of patches) {
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], p[2]);
+    g.addColorStop(0, 'rgba(18,32,42,' + p[3] + ')');
+    g.addColorStop(0.6, 'rgba(18,32,42,' + (p[3] * 0.5) + ')');
+    g.addColorStop(1, 'rgba(18,32,42,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(p[0], p[1], p[2], p[2] * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// The mirror of a light source on a wet tile floor: a vertical smear, never a spot.
+function wetSheen(ctx, x, y, w, h, a) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(217,242,239,' + a + ')');
+  g.addColorStop(0.45, 'rgba(217,242,239,' + (a * 0.45) + ')');
+  g.addColorStop(1, 'rgba(217,242,239,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+// Cool from the tubes above and to the left, warm from the window spilling right.
+// Without this the room is one temperature and reads as a diagram.
+function temperatureFront(ctx) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  const c = ctx.createLinearGradient(0, 0, 560, 0);
+  c.addColorStop(0, 'rgba(104,152,178,0.20)');
+  c.addColorStop(1, 'rgba(104,152,178,0)');
+  ctx.fillStyle = c; ctx.fillRect(0, 0, 560, 480);
+  const t = ctx.createLinearGradient(0, 0, 0, 260);
+  t.addColorStop(0, 'rgba(176,214,230,0.10)');
+  t.addColorStop(1, 'rgba(176,214,230,0)');
+  ctx.fillStyle = t; ctx.fillRect(0, 0, 1024, 260);
+  ctx.restore();
+  // the window's warmth reaches past the coats, onto the counter and the girl
+  warmLight(ctx, 660, 372, 440, 0.055);
+  warmLight(ctx, 792, 330, 200, 0.07);
+}
+
+// The camera stands behind something: a dark, soft-edged lip along the bottom of the
+// frame. It is what makes the room feel deep instead of being a flat wall.
+function nearPlane(ctx) {
+  ctx.save();
+  const g = ctx.createLinearGradient(0, 418, 0, 480);
+  g.addColorStop(0, 'rgba(5,9,13,0)');
+  g.addColorStop(0.55, 'rgba(5,9,13,0.26)');
+  g.addColorStop(1, 'rgba(5,9,13,0.58)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, 428);
+  ctx.quadraticCurveTo(512, 412, 1024, 432);
+  ctx.lineTo(1024, 480); ctx.lineTo(0, 480); ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Everything the room is made of, before the light lands on it.
+function surface(ctx, st) {
+  if (st.scene === 'front') {
+    tileWall(ctx, 170, 302, 0.030);
+    dampRun(ctx, 96, 24, 24, 302, 0.06);
+    dampRun(ctx, 470, 20, 60, 302, 0.045);
+    dampRun(ctx, 762, 28, 0, 302, 0.07);
+    dampRun(ctx, 900, 18, 120, 302, 0.04);
+    floorDamp(ctx, [[300, 402, 150, 0.30], [700, 392, 190, 0.24], [140, 372, 110, 0.26], [930, 446, 130, 0.34]]);
+    wetSheen(ctx, 336, 330, 146, 150, 0.045);
+    wetSheen(ctx, 628, 332, 84, 118, 0.028);
+  } else if (st.scene === 'washer') {
+    tileWall(ctx, 154, 332, 0.026);
+    dampRun(ctx, 96, 26, 0, 332, 0.075);
+    dampRun(ctx, 560, 22, 0, 332, 0.055);
+    dampRun(ctx, 880, 20, 90, 332, 0.05);
+    floorDamp(ctx, [[260, 400, 190, 0.26], [620, 386, 170, 0.22], [900, 440, 110, 0.3]]);
+    wetSheen(ctx, 196, 336, 170, 144, 0.05);
+    wetSheen(ctx, 300, 336, 88, 116, 0.035);
+    wetSheen(ctx, 700, 340, 110, 120, 0.03);
+    // each machine picks the light up on its top and its right edge and drops it on the
+    // floor, so the row is a run of volumes and not one flat stripe of boxes
+    for (const x of [116, 236, 356, 476]) {
+      ctx.fillStyle = 'rgba(230,246,252,0.10)';
+      ctx.fillRect(x + 2, 150, 102, 3);
+      ctx.fillRect(x + 104, 152, 3, 206);
+      ctx.fillStyle = 'rgba(8,18,26,0.22)';
+      ctx.fillRect(x, 150, 3, 210);
+      wetSheen(ctx, x + 14, 362, 78, 104, 0.05);
+    }
+    // the two dryers, one of them with its door open onto the dark drum
+    ctx.fillStyle = 'rgba(230,246,252,0.10)';
+    ctx.fillRect(632, 140, 80, 3);
+    ctx.fillRect(714, 142, 3, 216);
+    ctx.fillStyle = 'rgba(8,18,26,0.20)';
+    ctx.fillRect(630, 140, 3, 220);
+    wetSheen(ctx, 640, 372, 70, 96, 0.04);
+    // a warm bounce out of the grille, and the mat it lands on
+    warmLight(ctx, 850, 452, 120, 0.06);
+  } else {
+    brickWall(ctx, 150, 330, 0.030);
+    // soot rising to the ceiling over the boiler
+    ctx.save();
+    const s = ctx.createLinearGradient(0, 0, 0, 200);
+    s.addColorStop(0, 'rgba(12,9,7,0.55)');
+    s.addColorStop(1, 'rgba(12,9,7,0)');
+    ctx.fillStyle = s; ctx.fillRect(0, 0, 1024, 200);
+    ctx.restore();
+    dampRun(ctx, 380, 24, 40, 330, 0.05);
+    dampRun(ctx, 700, 18, 0, 330, 0.06);
+    floorDamp(ctx, [[240, 410, 170, 0.32], [600, 396, 150, 0.24], [900, 450, 110, 0.3]]);
+    wetSheen(ctx, 150, 336, 150, 140, 0.04);
+    wetSheen(ctx, 560, 340, 80, 110, 0.025);
+    // the boiler mouth throws a shaft that lands on the floor, and the floor gives it
+    // back as a long warm smear — the one warm thing in a room lit by one amber bulb
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const mouth = ctx.createRadialGradient(178, 268, 6, 178, 268, 250);
+    mouth.addColorStop(0, 'rgba(236,152,58,0.16)');
+    mouth.addColorStop(0.5, 'rgba(236,152,58,0.06)');
+    mouth.addColorStop(1, 'rgba(236,152,58,0)');
+    ctx.fillStyle = mouth;
+    ctx.fillRect(-40, 60, 520, 380);
+    const pool = ctx.createRadialGradient(232, 404, 0, 232, 404, 132);
+    pool.addColorStop(0, 'rgba(236,152,58,0.16)');
+    pool.addColorStop(0.55, 'rgba(236,152,58,0.06)');
+    pool.addColorStop(1, 'rgba(236,152,58,0)');
+    ctx.fillStyle = pool;
+    ctx.beginPath();
+    ctx.ellipse(232, 404, 134, 46, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // the panel is metal: it takes a cold edge from the bulb, not the fire
+    ctx.fillStyle = 'rgba(206,224,238,0.12)';
+    ctx.fillRect(500, 160, 180, 3);
+    ctx.fillRect(677, 162, 3, 236);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(500, 160, 3, 240);
+  }
+}
+
 // The whole air of the room: where the light comes from, what it lands on,
 // what stands in shadow. Called after the scene, inside the scene clip.
 function atmosphere(ctx, st) {
   const sc = st.scene;
   if (sc === 'front') {
+    temperatureFront(ctx);
     // the window across the street is the only warm source; it falls off to the right
     warmLight(ctx, 196, 176, 380, 0.11);
     // the tube over the counter throws cold light down onto the floor
@@ -674,6 +912,14 @@ function atmosphere(ctx, st) {
   } else if (sc === 'boiler') {
     // the boiler mouth is the warm source in this room
     warmLight(ctx, 220, 300, 330, 0.20);
+    // the breaker side is lit by a bare bulb: colder, flatter, further away
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    const cg = ctx.createLinearGradient(560, 0, 1024, 0);
+    cg.addColorStop(0, 'rgba(104,152,178,0)');
+    cg.addColorStop(1, 'rgba(104,152,178,0.22)');
+    ctx.fillStyle = cg; ctx.fillRect(560, 0, 464, 480);
+    ctx.restore();
     coolPool(ctx, 520, 250, 220, 160, 0.09);
     coolPool(ctx, 520, 430, 260, 80, 0.10);
     grime(ctx, 380, 0, 26, 300, 0.09);
@@ -700,7 +946,9 @@ export function draw(ctx, st, opts) {
   ctx.translate(0, ST);
   ctx.scale(1, SH / DESIGN_H);
   (PAINT[st.scene] || sceneFront)(ctx, st);
+  surface(ctx, st);
   atmosphere(ctx, st);
+  nearPlane(ctx);
   ctx.restore();
 
   // hotspot pills: a key label above each usable thing, and the hovered one wherever it is
